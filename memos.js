@@ -188,7 +188,7 @@ const DATA = {
 };
 
 const STEPS = ['work','commute','call','weekend','battery','newdevice','work'];
-let stepIdx = 0, logTs = 0, simSeconds = 0, current = 'work';
+let stepIdx = 0, logTs = 0, simSeconds = 0, current = 'work', pulseTime = 0;
 const ph = {b:[],c:[],r:[]};
 
 // Graph
@@ -198,20 +198,36 @@ const SCOL = {hot:'#f97316', warm:'#eab308', cold:'#374151'};
 function drawGraph(key) {
   const d=DATA[key], W=gc.width, H=gc.height;
   gx.clearRect(0,0,W,H);
+  pulseTime += 0.05;
+
   d.graphEdges.forEach(([a,b])=>{
     const na=d.graphNodes[a], nb=d.graphNodes[b];
     gx.beginPath(); gx.moveTo(na.x,na.y); gx.lineTo(nb.x,nb.y);
-    gx.strokeStyle='rgba(0,201,167,0.2)'; gx.lineWidth=1.5; gx.stroke();
+    gx.strokeStyle='rgba(0,201,167,0.15)'; gx.lineWidth=1.5; gx.stroke();
   });
+
   d.graphNodes.forEach((n,i)=>{
     const app=d.apps[i]; const col=app?SCOL[app.state]:'#374151';
-    const r=app?.state==='hot'?14:app?.state==='warm'?10:7;
+    const baseR=app?.state==='hot'?14:app?.state==='warm'?10:7;
+    const r = baseR + Math.sin(pulseTime + i) * 1.5; // Pulsing effect
+
+    // Glow
+    gx.shadowBlur = 15;
+    gx.shadowColor = col + '55';
+    
     gx.beginPath(); gx.arc(n.x,n.y,r,0,Math.PI*2);
     gx.fillStyle=col; gx.fill();
-    gx.strokeStyle='rgba(255,255,255,0.08)'; gx.lineWidth=1; gx.stroke();
-    gx.font='9px Inter'; gx.fillStyle='rgba(255,255,255,0.55)';
-    gx.textAlign='center'; gx.fillText(n.id,n.x,n.y+r+11);
+    
+    gx.shadowBlur = 0; // Reset shadow
+    gx.strokeStyle='rgba(255,255,255,0.1)'; gx.lineWidth=1; gx.stroke();
+    gx.font='9px Inter'; gx.fillStyle='rgba(255,255,255,0.6)';
+    gx.textAlign='center'; gx.fillText(n.id,n.x,n.y+baseR+13);
   });
+}
+
+function animate() {
+  drawGraph(current);
+  requestAnimationFrame(animate);
 }
 
 // Pareto
@@ -322,3 +338,4 @@ setInterval(()=>{simSeconds++;document.getElementById('simTime').textContent='T+
 
 for(let i=0;i<10;i++) pushPareto(82,'Aggressive');
 render('work');
+animate();
