@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemOS — Adaptive Memory OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="avatar">M</div>
+      <div class="device-name">Galaxy S24 Ultra</div>
+      <div class="device-sub">MemOS · Active Session</div>
+      <div class="status-badge">● RUNNING</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Memory</div>
+      <div class="kpi-row"><span class="kpi-lbl">Total RAM</span><span class="kpi-val">12 GB</span></div>
+      <div class="kpi-row"><span class="kpi-lbl">Used</span><span class="kpi-val accent-teal" id="kpiUsed">7.2 GB</span></div>
+      <div class="kpi-row"><span class="kpi-lbl">AI Reserved</span><span class="kpi-val accent-purple" id="kpiReserved">1.8 GB</span></div>
+      <div class="kpi-row"><span class="kpi-lbl">Pre-loaded</span><span class="kpi-val accent-teal" id="kpiPreloaded">3 apps</span></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Context</div>
+      <div class="kpi-row"><span class="kpi-lbl">Persona</span><span class="kpi-val accent-teal" id="kpiPersona">Work</span></div>
+      <div class="kpi-row"><span class="kpi-lbl">Battery</span><span class="kpi-val" id="kpiBattery">82%</span></div>
+      <div class="kpi-row"><span class="kpi-lbl">Mode</span><span class="kpi-val accent-purple" id="kpiMode">Aggressive</span></div>
+      <div class="kpi-row"><span class="kpi-lbl">Uptime</span><span class="kpi-val mono" id="simTime">T+0s</span></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Battery</div>
+      <div class="battery-shell"><div class="battery-fill" id="battFill" style="width:82%"></div></div>
+      <div class="battery-mode" id="battMode">Aggressive Pre-loading</div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="section-label">Next Prediction</div>
+      <div class="pred-card">
+        <div class="pred-app" id="predApp">Meet</div>
+        <div class="pred-bar-wrap"><div class="pred-bar" id="predBar" style="width:87%"></div></div>
+        <div class="pred-conf" id="predConf">87% confidence</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- TOP TABS -->
+    <div class="topbar">
+      <div class="tabs" id="tabBar">
+        <button class="tab active" id="tab-work"      onclick="jumpTo('work')">Work</button>
+        <button class="tab"        id="tab-commute"   onclick="jumpTo('commute')">Commute</button>
+        <button class="tab"        id="tab-call"      onclick="jumpTo('call')">Interruption</button>
+        <button class="tab"        id="tab-weekend"   onclick="jumpTo('weekend')">Weekend</button>
+        <button class="tab"        id="tab-battery"   onclick="jumpTo('battery')">Low Battery</button>
+        <button class="tab"        id="tab-newdevice" onclick="jumpTo('newdevice')">New Device</button>
+      </div>
+    </div>
+
+    <!-- TWO COLUMN BODY -->
+    <div class="body-cols">
+
+      <!-- COL 1: App Memory List + Cache -->
+      <div class="col">
+        <div class="col-header">
+          <span class="col-title">App Memory State</span>
+          <span class="col-badge" id="cacheHitBadge">Hit 91%</span>
+        </div>
+        <div class="list-items" id="appList"></div>
+
+        <div class="col-header" style="margin-top:20px">
+          <span class="col-title">Adaptive Cache</span>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-box"><div class="stat-n" id="cacheHit">91%</div><div class="stat-l">Hit Rate</div></div>
+          <div class="stat-box"><div class="stat-n" id="evictions">2</div><div class="stat-l">Evictions/min</div></div>
+          <div class="stat-box"><div class="stat-n" id="loadTime">38ms</div><div class="stat-l">Avg Load</div></div>
+        </div>
+
+        <!-- RAM Bar -->
+        <div class="col-header" style="margin-top:20px">
+          <span class="col-title">RAM Allocation</span>
+        </div>
+        <div class="ram-bar">
+          <div class="rb sys"  id="rb-sys"  title="System"></div>
+          <div class="rb ai"   id="rb-ai"   title="AI"></div>
+          <div class="rb hot"  id="rb-hot"  title="Hot"></div>
+          <div class="rb warm" id="rb-warm" title="Warm"></div>
+          <div class="rb free" id="rb-free" title="Free"></div>
+        </div>
+        <div class="ram-legend">
+          <span><i class="dot sys"></i>System</span>
+          <span><i class="dot ai"></i>AI</span>
+          <span><i class="dot hot"></i>Hot</span>
+          <span><i class="dot warm"></i>Warm</span>
+          <span><i class="dot free"></i>Free</span>
+        </div>
+      </div>
+
+      <!-- COL 2: Intent Graph + AI Agents + Log -->
+      <div class="col">
+        <div class="col-header">
+          <span class="col-title">Intent Graph</span>
+          <span class="col-badge">Pre-loading</span>
+        </div>
+        <canvas id="graphCanvas" width="340" height="200"></canvas>
+
+        <div class="col-header" style="margin-top:20px">
+          <span class="col-title">AI Agent Budgets</span>
+          <span class="col-badge purple">First-class AI</span>
+        </div>
+        <div id="agentList" class="list-items"></div>
+
+        <div class="col-header" style="margin-top:20px">
+          <span class="col-title">Energy–Memory Pareto</span>
+        </div>
+        <canvas id="paretoCanvas" width="340" height="80"></canvas>
+        <div class="pareto-legend">
+          <span><i class="dot" style="background:#a78bfa"></i>Benefit</span>
+          <span><i class="dot" style="background:#f59e0b"></i>Cost</span>
+          <span><i class="dot" style="background:#34d399"></i>Reward</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DECISION LOG -->
+    <div class="log-section">
+      <div class="col-header"><span class="col-title">Decision Log</span></div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn" onclick="resetSim()">↺ Reset</button>
+  <button class="nav-fab" onclick="nextStep()">→</button>
+  <div class="nav-step mono" id="stepIndicator">1 / 7</div>
+</nav>
+
+<script src="memos.js"></script>
+</body>
+</html>
