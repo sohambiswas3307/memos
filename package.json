@@ -1,0 +1,13 @@
+{
+  "name": "memos",
+  "version": "1.0.0",
+  "description": "MemOS — Adaptive Memory OS Simulator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["memory", "os", "simulator", "adaptive"],
+  "author": "MemOS Dev",
+  "license": "MIT"
+}
